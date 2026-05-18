@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MechaLab — Mechatronics Learning Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="h-full bg-[#0c1018] text-[#c8d0e0] font-sans overflow-hidden select-none">
+
+    <div id="app" class="h-full flex flex-col">
+
+        <!-- ===== TOP NAVIGATION BAR ===== -->
+        <header id="top-nav" class="flex items-center justify-between h-11 min-h-[44px] bg-[#111623] border-b border-[#1e2740] px-3 z-50">
+            <div class="flex items-center gap-4">
+                <!-- Logo -->
+                <div class="flex items-center gap-2 mr-2">
+                    <div class="w-7 h-7 rounded-md bg-[#2563eb] flex items-center justify-center">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                            <rect x="1" y="1" width="14" height="14" rx="2" stroke="white" stroke-width="1.5"/>
+                            <circle cx="5" cy="5" r="1.5" fill="white"/>
+                            <circle cx="11" cy="5" r="1.5" fill="white"/>
+                            <circle cx="5" cy="11" r="1.5" fill="white"/>
+                            <circle cx="11" cy="11" r="1.5" fill="white"/>
+                            <line x1="5" y1="6.5" x2="5" y2="9.5" stroke="white" stroke-width="1.2"/>
+                            <line x1="11" y1="6.5" x2="11" y2="9.5" stroke="white" stroke-width="1.2"/>
+                            <line x1="6.5" y1="5" x2="9.5" y2="5" stroke="white" stroke-width="1.2"/>
+                            <line x1="6.5" y1="11" x2="9.5" y2="11" stroke="white" stroke-width="1.2"/>
+                        </svg>
+                    </div>
+                    <span class="text-sm font-semibold text-white tracking-wide">MechaLab</span>
+                </div>
+
+                <!-- Menu Items -->
+                <nav class="hidden md:flex items-center gap-1 text-xs text-[#7b8aa6]">
+                    <button class="px-2.5 py-1 rounded hover:bg-[#1a2238] hover:text-[#c8d0e0] transition-colors">File</button>
+                    <button class="px-2.5 py-1 rounded hover:bg-[#1a2238] hover:text-[#c8d0e0] transition-colors">Edit</button>
+                    <button class="px-2.5 py-1 rounded hover:bg-[#1a2238] hover:text-[#c8d0e0] transition-colors">View</button>
+                    <button class="px-2.5 py-1 rounded hover:bg-[#1a2238] hover:text-[#c8d0e0] transition-colors">Tools</button>
+                    <button class="px-2.5 py-1 rounded hover:bg-[#1a2238] hover:text-[#c8d0e0] transition-colors">Help</button>
+                </nav>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <!-- Compile Status -->
+                <div class="hidden sm:flex items-center gap-2 text-xs text-[#22c55e] bg-[#0f2018] px-2.5 py-1 rounded-md border border-[#1a3524]">
+                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                    <span>Compiled</span>
+                </div>
+
+                <!-- Simulate Button -->
+                <button id="btn-simulate-nav" class="flex items-center gap-1.5 bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-medium px-3 py-1.5 rounded-md transition-colors">
+                    <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">Simulate</span>
+                </button>
+
+                <div class="w-px h-5 bg-[#1e2740]"></div>
+
+                <button class="p-1.5 rounded hover:bg-[#1a2238] text-[#7b8aa6] hover:text-[#c8d0e0] transition-colors">
+                    <i data-lucide="settings" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- ===== MAIN CONTENT AREA ===== -->
+        <div class="flex-1 flex overflow-hidden">
+
+            <!-- ===== LEFT SIDEBAR ===== -->
+            <aside id="sidebar" class="w-[252px] min-w-[252px] bg-[#111623] border-r border-[#1e2740] flex flex-col overflow-hidden">
+
+                <!-- Sidebar Header -->
+                <div class="p-3 border-b border-[#1e2740]">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-xs font-semibold uppercase tracking-wider text-[#7b8aa6]">Components</h2>
+                        <button class="p-1 rounded hover:bg-[#1a2238] text-[#5a6a88] hover:text-[#c8d0e0] transition-colors lg:hidden" onclick="document.getElementById('sidebar').classList.toggle('hidden')">
+                            <i data-lucide="panel-left-close" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <!-- Search -->
+                    <div class="relative">
+                        <i data-lucide="search" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#5a6a88]"></i>
+                        <input id="component-search" type="text" placeholder="Search components..." class="w-full bg-[#0c1018] border border-[#1e2740] rounded-lg pl-8 pr-3 py-1.5 text-xs text-[#c8d0e0] placeholder-[#4a5a78] focus:outline-none focus:border-[#2563eb] focus:ring-1 focus:ring-[#2563eb]/30 transition-all">
+                    </div>
+                </div>
+
+                <!-- Component List -->
+                <div id="component-list" class="flex-1 overflow-y-auto custom-scrollbar p-2 space-y-1">
+
+                    <!-- Microcontrollers -->
+                    <div class="component-category" data-category="microcontrollers">
+                        <button class="category-toggle w-full flex items-center gap-2 px-2 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#7b8aa6] hover:text-[#c8d0e0] transition-colors rounded hover:bg-[#1a2238]" onclick="this.parentElement.classList.toggle('collapsed')">
+                            <i data-lucide="chevron-down" class="w-3 h-3 transition-transform category-chevron"></i>
+                            <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
+                            <span>Microcontrollers</span>
+                        </button>
+                        <div class="component-items mt-1 space-y-0.5">
+                            <div class="sidebar-component" draggable="true" data-type="arduino-uno">
+                                <svg class="comp-icon" viewBox="0 0 32 32"><rect x="3" y="6" width="26" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="2" width="14" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1"/><line x1="7" y1="10" x2="7" y2="22" stroke="currentColor" stroke-width="0.8"/><line x1="25" y1="10" x2="25" y2="22" stroke="currentColor" stroke-width="0.8"/><circle cx="10" cy="16" r="2" fill="none" stroke="currentColor" stroke-width="0.8"/></svg>
+                                <span>Arduino Uno</span>
+                            </div>
+                            <div class="sidebar-component" draggable="true" data-type="esp32">
+                                <svg class="comp-icon" viewBox="0 0 32 32"><rect x="4" y="8" width="24" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="10" y="4" width="12" height="8" rx="1" fill="none" stroke="currentColor" stroke-width="0.8"/><line x1="8" y1="12" x2="8" y2="20" stroke="currentColor" stroke-width="0.8"/><line x1="24" y1="12" x2="24" y2="20" stroke="currentColor" stroke-width="0.8"/></svg>
+                                <span>ESP32</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Basic Components -->
+                    <div class="component-category" data-category="basic">
+                        <button class="category-toggle w-full flex items-center gap-2 px-2 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#7b8aa6] hover:text-[#c8d0e0] transition-colors rounded hover:bg-[#1a2238]" onclick="this.parentElement.classList.toggle('collapsed')">
+                            <i data-lucide="chevron-down" class="w-3 h-3 transition-transform category-chevron"></i>
+                            <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+                            <span>Basic Components</span>
+                        </button>
+                        <div class="component-items mt-1 space-y-0.5">
+                            <div class="sidebar-component" draggable="true" data-type="led">
+                                <svg class="comp-icon" viewBox="0 0 32 32"><polygon points="10,8 22,16 10,24" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="22" y1="8" x2="22" y2="24" stroke="currentColor" stroke-width="1.5"/><line x1="25" y1="6" x2="28" y2="3" stroke="currentColor" stroke-width="1"/><line x1="26" y1="9" x2="29" y2="6" stroke="currentColor" stroke-width="1"/></svg>
+                                <span>LED</span>
+                            </div>
+                            <div class="sidebar-component" draggable="true" data-type="resistor">
+                                <svg class="comp-icon" viewBox="0 0 32 32"><polyline points="4,16 8,16 10,10 14,22 18,10 22,22 24,16 28,16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+                                <span>Resistor</span>
+                            </div>
+                            <div class="sidebar-component" draggable="true" data-type="push-button">
+                                <svg class="comp-icon" viewBox="0 0 32 32"><line x1="4" y1="16" x2="11" y2="16" stroke="currentColor" stroke-width="1.5"/><line x1="21" y1="16" x2="28" y2="16" stroke="currentColor" stroke-width="1.5"/><line x1="11" y1="16" x2="14" y2="11" stroke="currentColor" stroke-width="1.5"/><line x1="14" y1="11" x2="18" y2="11" stroke="currentColor" stroke-width="1.5"/><line x1="18" y1="11" x2="21" y2="16" stroke="currentColor" stroke-width="1.5"/><circle cx="11" cy="16" r="1.5" fill="currentColor"/><circle cx="21" cy="16" r="1.5" fill="currentColor"/></svg>
+                                <span>Push Button</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sensors -->
+                    <div class="component-category" data-category="sensors">
+                        <button class="category-toggle w-full flex items-center gap-2 px-2 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#7b8aa6] hover:text-[#c8d0e0] transition-colors rounded hover:bg-[#1a2238]" onclick="this.parentElement.classList.toggle('collapsed')">
+                            <i data-lucide="chevron-down" class="w-3 h-3 transition-transform category-chevron"></i>
+                            <i data-lucide="thermometer" class="w-3.5 h-3.5"></i>
+                            <span>Sensors</span>
+                        </button>
+                        <div class="component-items mt-1 space-y-0.5">
+                            <div class="sidebar-component" draggable="true" data-type="ultrasonic">
+                                <svg class="comp-icon" viewBox="0 0 32 32"><rect x="4" y="6" width="24" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="16" r="4" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="20" cy="16" r="4" fill="none" stroke="currentColor" stroke-width="1"/></svg>
+                                <span>Ultrasonic HC-SR04</span>
+                            </div>
+                            <div class="sidebar-component" draggable="true" data-type="dht11">
+                                <svg class="comp-icon" viewBox="0 0 32 32"><rect x="6" y="8" width="20" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="16" y="19" text-anchor="middle" font-size="6" fill="currentColor" font-family="Inter">DHT</text></svg>
+                                <span>DHT11</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actuators -->
+                    <div class="component-category" data-category="actuators">
+                        <button class="category-toggle w-full flex items-center gap-2 px-2 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#7b8aa6] hover:text-[#c8d0e0] transition-colors rounded hover:bg-[#1a2238]" onclick="this.parentElement.classList.toggle('collapsed')">
+                            <i data-lucide="chevron-down" class="w-3 h-3 transition-transform category-chevron"></i>
+                            <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+                            <span>Actuators</span>
+                        </button>
+                        <div class="component-items mt-1 space-y-0.5">
+                            <div class="sidebar-component" draggable="true" data-type="servo">
+                                <svg class="comp-icon" viewBox="0 0 32 32"><rect x="4" y="10" width="20" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="18" cy="17" r="4" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="18" cy="17" r="1" fill="currentColor"/><line x1="27" y1="14" x2="27" y2="20" stroke="currentColor" stroke-width="2"/></svg>
+                                <span>Servo Motor</span>
+                            </div>
+                            <div class="sidebar-component" draggable="true" data-type="relay">
+                                <svg class="comp-icon" viewBox="0 0 32 32"><rect x="4" y="6" width="24" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="10" y1="11" x2="10" y2="21" stroke="currentColor" stroke-width="1.2"/><line x1="14" y1="11" x2="14" y2="21" stroke="currentColor" stroke-width="1.2"/><line x1="22" y1="12" x2="22" y2="18" stroke="currentColor" stroke-width="1.5"/><polyline points="18,15 22,12 24,12" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+                                <span>Relay Module</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Displays -->
+                    <div class="component-category" data-category="displays">
+                        <button class="category-toggle w-full flex items-center gap-2 px-2 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#7b8aa6] hover:text-[#c8d0e0] transition-colors rounded hover:bg-[#1a2238]" onclick="this.parentElement.classList.toggle('collapsed')">
+                            <i data-lucide="chevron-down" class="w-3 h-3 transition-transform category-chevron"></i>
+                            <i data-lucide="monitor" class="w-3.5 h-3.5"></i>
+                            <span>Displays</span>
+                        </button>
+                        <div class="component-items mt-1 space-y-0.5">
+                            <div class="sidebar-component" draggable="true" data-type="oled">
+                                <svg class="comp-icon" viewBox="0 0 32 32"><rect x="4" y="4" width="24" height="24" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="7" y="7" width="18" height="13" rx="1" fill="none" stroke="currentColor" stroke-width="1"/><line x1="10" y1="24" x2="22" y2="24" stroke="currentColor" stroke-width="0.8"/></svg>
+                                <span>OLED Display</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Sidebar Footer -->
+                <div class="p-2 border-t border-[#1e2740]">
+                    <div class="text-[10px] text-[#4a5a78] text-center">10 components available</div>
+                </div>
+            </aside>
+
+            <!-- ===== CENTER COLUMN (Workspace + Console) ===== -->
+            <div class="flex-1 flex flex-col overflow-hidden">
+
+                <!-- ===== WORKSPACE ===== -->
+                <main id="workspace" class="flex-1 flex flex-col overflow-hidden bg-[#0a0e16]">
+                    <!-- Workspace Toolbar -->
+                    <div class="flex items-center justify-between h-9 min-h-[36px] px-3 bg-[#111623] border-b border-[#1e2740]">
+                        <div class="flex items-center gap-1">
+                            <button id="tool-select" class="tool-btn active" title="Select (V)">
+                                <i data-lucide="mouse-pointer-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button id="tool-wire" class="tool-btn" title="Wire (W)">
+                                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 7h4l4-4h4"/><circle cx="1" cy="7" r="1.2" fill="currentColor"/><circle cx="13" cy="3" r="1.2" fill="currentColor"/></svg>
+                            </button>
+                            <button id="tool-delete" class="tool-btn" title="Delete (Del)">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <div class="w-px h-4 bg-[#1e2740] mx-1"></div>
+                            <button id="btn-undo" class="tool-btn" title="Undo (Ctrl+Z)">
+                                <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button id="btn-redo" class="tool-btn" title="Redo (Ctrl+Y)">
+                                <i data-lucide="redo-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <span id="zoom-level" class="text-[10px] text-[#5a6a88] mr-2 font-mono">100%</span>
+                            <button id="btn-zoom-out" class="tool-btn" title="Zoom Out">
+                                <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button id="btn-zoom-fit" class="tool-btn" title="Fit to View">
+                                <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button id="btn-zoom-in" class="tool-btn" title="Zoom In">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Canvas Area -->
+                    <div id="workspace-viewport" class="flex-1 relative overflow-hidden cursor-crosshair">
+                        <div id="workspace-canvas" class="workspace-grid absolute" style="width:6000px;height:4000px;">
+                            <svg id="wires-svg" class="absolute inset-0 w-full h-full pointer-events-none" style="z-index:1;"></svg>
+                            <div id="components-layer" class="absolute inset-0" style="z-index:2;"></div>
+                            <svg id="preview-wire-svg" class="absolute inset-0 w-full h-full pointer-events-none" style="z-index:3;"></svg>
+                        </div>
+                    </div>
+
+                    <!-- Workspace Status Bar -->
+                    <div class="flex items-center justify-between h-6 min-h-[24px] px-3 bg-[#0c1018] border-t border-[#1e2740] text-[10px] text-[#4a5a78]">
+                        <div class="flex items-center gap-3">
+                            <span id="comp-count">Components: 0</span>
+                            <span id="wire-count">Wires: 0</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span id="cursor-pos">X: 0 Y: 0</span>
+                            <span>Grid: 20px</span>
+                        </div>
+                    </div>
+                </main>
+
+                <!-- ===== BOTTOM CONSOLE ===== -->
+                <section id="console-panel" class="h-[200px] min-h-[80px] flex flex-col bg-[#0c1018] border-t border-[#1e2740]">
+                    <!-- Console Tabs -->
+                    <div class="flex items-center justify-between h-8 min-h-[32px] bg-[#111623] border-b border-[#1e2740] px-2">
+                        <div class="flex items-center gap-0.5">
+                            <button class="console-tab active" data-tab="serial" onclick="switchConsoleTab('serial')">
+                                <i data-lucide="terminal" class="w-3 h-3"></i>
+                                Serial Monitor
+                            </button>
+                            <button class="console-tab" data-tab="debug" onclick="switchConsoleTab('debug')">
+                                <i data-lucide="bug" class="w-3 h-3"></i>
+                                Debug
+                            </button>
+                            <button class="console-tab" data-tab="sensors" onclick="switchConsoleTab('sensors')">
+                                <i data-lucide="activity" class="w-3 h-3"></i>
+                                Sensors
+                            </button>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button id="btn-clear-console" class="p-1 rounded hover:bg-[#1a2238] text-[#5a6a88] hover:text-[#c8d0e0] transition-colors" title="Clear">
+                                <i data-lucide="ban" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button id="btn-scroll-console" class="p-1 rounded hover:bg-[#1a2238] text-[#5a6a88] hover:text-[#c8d0e0] transition-colors" title="Auto-scroll">
+                                <i data-lucide="arrow-down-circle" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Console Content -->
+                    <div class="flex-1 overflow-hidden relative">
+                        <div id="console-serial" class="console-content active">
+                            <div class="p-2 font-mono text-xs h-full overflow-y-auto custom-scrollbar" id="serial-output">
+                                <div class="console-line info"><span class="time">00:00:00</span> Serial monitor initialized</div>
+                                <div class="console-line info"><span class="time">00:00:00</span> Baud rate: 9600</div>
+                                <div class="console-line info"><span class="time">00:00:00</span> Ready — click Simulate to begin</div>
+                            </div>
+                        </div>
+                        <div id="console-debug" class="console-content">
+                            <div class="p-2 font-mono text-xs h-full overflow-y-auto custom-scrollbar" id="debug-output">
+                                <div class="console-line muted"><span class="time">00:00:00</span> Debugger ready</div>
+                            </div>
+                        </div>
+                        <div id="console-sensors" class="console-content">
+                            <div class="p-2 h-full overflow-y-auto custom-scrollbar" id="sensor-output">
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div class="sensor-card">
+                                        <div class="text-[10px] text-[#5a6a88] uppercase">Temperature</div>
+                                        <div class="text-lg font-semibold text-[#c8d0e0] font-mono">--<span class="text-xs text-[#5a6a88]">°C</span></div>
+                                    </div>
+                                    <div class="sensor-card">
+                                        <div class="text-[10px] text-[#5a6a88] uppercase">Humidity</div>
+                                        <div class="text-lg font-semibold text-[#c8d0e0] font-mono">--<span class="text-xs text-[#5a6a88]">%</span></div>
+                                    </div>
+                                    <div class="sensor-card">
+                                        <div class="text-[10px] text-[#5a6a88] uppercase">Distance</div>
+                                        <div class="text-lg font-semibold text-[#c8d0e0] font-mono">--<span class="text-xs text-[#5a6a88]">cm</span></div>
+                                    </div>
+                                    <div class="sensor-card">
+                                        <div class="text-[10px] text-[#5a6a88] uppercase">Servo Angle</div>
+                                        <div class="text-lg font-semibold text-[#c8d0e0] font-mono">--<span class="text-xs text-[#5a6a88]">°</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Console Input -->
+                    <div class="flex items-center h-8 bg-[#0a0e16] border-t border-[#1e2740] px-2 gap-2">
+                        <span class="text-[10px] text-[#2563eb] font-mono font-semibold">&gt;</span>
+                        <input id="serial-input" type="text" placeholder="Send to serial..." class="flex-1 bg-transparent text-xs text-[#c8d0e0] placeholder-[#3a4a68] outline-none font-mono">
+                    </div>
+                </section>
+            </div>
+
+            <!-- ===== RIGHT CODE EDITOR PANEL ===== -->
+            <section id="editor-panel" class="w-[380px] min-w-[300px] flex flex-col bg-[#111623] border-l border-[#1e2740] overflow-hidden">
+
+                <!-- Editor Tabs -->
+                <div class="flex items-center h-9 min-h-[36px] bg-[#0c1018] border-b border-[#1e2740] px-1 gap-0.5 overflow-x-auto">
+                    <button class="editor-tab active" data-file="main.ino" onclick="switchFile('main.ino')">
+                        <i data-lucide="file-code" class="w-3 h-3"></i>
+                        main.ino
+                        <span class="close-tab" onclick="event.stopPropagation();">
+                            <i data-lucide="x" class="w-2.5 h-2.5"></i>
+                        </span>
+                    </button>
+                    <button class="editor-tab" data-file="config.h" onclick="switchFile('config.h')">
+                        <i data-lucide="file" class="w-3 h-3"></i>
+                        config.h
+                        <span class="close-tab" onclick="event.stopPropagation();">
+                            <i data-lucide="x" class="w-2.5 h-2.5"></i>
+                        </span>
+                    </button>
+                </div>
+
+                <!-- Breadcrumb -->
+                <div class="flex items-center h-6 px-3 bg-[#0e1320] border-b border-[#1a2035] text-[10px] text-[#4a5a78] gap-1">
+                    <i data-lucide="folder" class="w-3 h-3"></i>
+                    <span>my-project</span>
+                    <i data-lucide="chevron-right" class="w-2.5 h-2.5"></i>
+                    <span class="text-[#7b8aa6]" id="current-file-name">main.ino</span>
+                </div>
+
+                <!-- Code Editor -->
+                <div class="flex-1 flex overflow-hidden relative">
+                    <!-- Line Numbers -->
+                    <div id="line-numbers" class="w-12 min-w-[48px] bg-[#0e1320] text-right pr-3 pt-3 font-mono text-xs text-[#3a4a68] select-none overflow-hidden leading-[20px]">
+                    </div>
+
+                    <!-- Code Area -->
+                    <div class="flex-1 relative overflow-hidden">
+                        <textarea id="code-textarea" class="code-editor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+                        <pre id="code-highlight" class="code-highlight" aria-hidden="true"></pre>
+                    </div>
+                </div>
+
+                <!-- Editor Footer -->
+                <div class="flex items-center justify-between h-10 min-h-[40px] bg-[#0e1320] border-t border-[#1e2740] px-3">
+                    <div class="flex items-center gap-2">
+                        <button id="btn-run" class="flex items-center gap-1.5 bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-medium px-3 py-1.5 rounded-md transition-colors">
+                            <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                            Simulate
+                        </button>
+                        <button id="btn-upload" class="flex items-center gap-1.5 bg-[#1a2238] hover:bg-[#243050] text-[#7b8aa6] hover:text-[#c8d0e0] text-xs font-medium px-3 py-1.5 rounded-md border border-[#1e2740] transition-colors">
+                            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                            Upload
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-2 text-[10px] text-[#4a5a78]">
+                        <span>Arduino Uno</span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#22c55e]"></span>
+                        <span>Connected</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+<script src="https://deepsite.hf.co/deepsite-badge.js"></script>
+</body>
+</html>
